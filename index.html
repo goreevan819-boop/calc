@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Честная ставка</title>
+<title>Сколько на руки</title>
+<script src="https://unpkg.com"></script>
+<script>if(window.vkBridge){vkBridge.send('VKWebAppInit');}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
 body{background:#f4f5f7;color:#1c1d1f;padding:16px}
@@ -42,8 +44,8 @@ input:focus,select:focus{border-color:#2688eb;background:#fff;outline:none}
 </head>
 <body>
 <div class="wrap">
-  <h1>Честная ставка</h1>
-  <p class="sub">Калькулятор реальной стоимости часа и чистого дохода с учётом налогов, отпуска и простоев</p>
+  <h1>Сколько на руки</h1>
+  <p class="sub">Посчитай, сколько брать за час ради нужной зарплаты или сколько реально остаётся в месяц с учётом налогов, отпуска, простоев и поиска заказов</p>
   <div class="tabs">
     <button type="button" class="tab active" id="tRate">Рассчитать ставку в час</button>
     <button type="button" class="tab" id="tInc">Рассчитать доход в месяц</button>
