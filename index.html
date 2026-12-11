@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Честная ставка</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#f4f5f7;color:#1c1d1f;padding:16px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:21px;margin-bottom:4px}
+.sub{font-size:13px;color:#6d7885;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#e5e7eb;padding:4px;border-radius:10px;margin-bottom:16px}
+.tab{padding:10px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;background:transparent;color:#555}
+.tab.active{background:#fff;color:#2688eb;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:start}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:12px;padding:16px;border:1px solid #e1e3e6;margin-bottom:14px}
+.title{font-size:15px;font-weight:600;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:480px){.row,.row3{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:#6d7885;margin-bottom:4px}
+input,select{width:100%;padding:9px 10px;border:1px solid #d3d9de;border-radius:8px;font-size:15px;background:#fafbfc}
+input:focus,select:focus{border-color:#2688eb;background:#fff;outline:none}
+.hint{font-size:12px;color:#6d7885;margin-top:8px;background:#f8f9fa;padding:8px;border-radius:8px}
+.ctax{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #e1e3e6}
+.res{background:#fff;border-radius:12px;padding:18px;border:2px solid #2688eb}
+.rlbl{font-size:11px;text-transform:uppercase;color:#6d7885;font-weight:700}
+.rmain{font-size:32px;font-weight:800;color:#2688eb;margin:4px 0 8px}
+.rmain.neg{color:#e64646}
+.rdesc{font-size:13px;margin-bottom:12px}
+.warn{display:none;background:#fff5e6;color:#b25e09;border:1px solid #ffd599;padding:8px 10px;border-radius:8px;font-size:12px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 0;border-top:1px solid #e1e3e6;border-bottom:1px solid #e1e3e6;margin-bottom:12px}
+.stats span{display:block;font-size:11px;color:#6d7885}
+.stats strong{font-size:15px}
+.drow{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.drow span:first-child{color:#6d7885}
+.drow span:last-child{font-weight:600}
+.btn{width:100%;margin-top:10px;padding:10px;background:#2688eb;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Честная ставка</h1>
+  <p class="sub">Калькулятор реальной стоимости часа и чистого дохода с учётом налогов, отпуска и простоев</p>
+  <div class="tabs">
+    <button type="button" class="tab active" id="tRate">Рассчитать ставку в час</button>
+    <button type="button" class="tab" id="tInc">Рассчитать доход в месяц</button>
+  </div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <div class="title" id="s1Title">1. Сколько хочешь получать</div>
+        <div class="row">
+          <div id="bGoal"><label>Цель на руки в месяц, ₽</label><input type="text" inputmode="numeric" id="net" value="160000"></div>
+          <div id="bRate" style="display:none"><label>Твоя ставка в час, ₽</label><input type="text" inputmode="numeric" id="inRate" value="1500"></div>
+          <div><label>Расходы в месяц, ₽</label><input type="text" inputmode="numeric" id="exp" value="30000"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="title">2. Как платишь налоги</div>
+        <select id="tax">
+          <option value="npd6">Самозанятый (компании и ИП — 6%)</option>
+          <option value="npd4">Самозанятый (физлица — 4%)</option>
+          <option value="gph">Договор ГПХ (НДФЛ — 13%)</option>
+          <option value="ip6">ИП УСН 6% (+ взносы)</option>
+          <option value="ip15">ИП УСН 15% (+ взносы)</option>
+          <option value="custom">Свой налог и взносы</option>
+        </select>
+        <div class="ctax" id="cBox">
+          <div class="row">
+            <div><label>Ставка налога, %</label><input type="text" inputmode="numeric" id="cTax" value="10" data-max="99"></div>
+            <div><label>Взносы в год, ₽</label><input type="text" inputmode="numeric" id="cFix" value="0"></div>
+          </div>
+        </div>
+        <div class="hint" id="tHint">Работаешь с компаниями и ИП. Взносов нет, лимит выручки 2,4 млн ₽ в год.</div>
+      </div>
+      <div class="card">
+        <div class="title">3. Сколько работаешь</div>
+        <div class="row">
+          <div><label>Часов в день</label><input type="text" inputmode="numeric" id="hd" value="8" data-max="24"></div>
+          <div><label>Дней в неделю</label><input type="text" inputmode="numeric" id="dw" value="5" data-max="7"></div>
+        </div>
+        <div class="row3">
+          <div><label>Отпуск, нед./год</label><input type="text" inputmode="numeric" id="vac" value="4" data-max="52"></div>
+          <div><label>Простои, дн./год</label><input type="text" inputmode="numeric" id="down" value="7" data-max="365"></div>
+          <div><label>Поиск, ч/нед.</label><input type="text" inputmode="numeric" id="srch" value="6" data-max="168"></div>
+        </div>
+        <div class="hint" id="tmHint">Баланс времени в норме.</div>
+      </div>
+    </div>
+    <div class="res">
+      <div class="rlbl" id="rLbl">Твой расчёт: минимальная ставка</div>
+      <div class="rmain" id="oMain">1 531 ₽/час</div>
+      <div class="rdesc" id="oDesc">Столько нужно брать, чтобы получать 160 000 ₽ в месяц на руки после налогов и расходов.</div>
+      <div class="warn" id="oWarn"></div>
+      <div class="stats">
+        <div><span id="s1Lbl">Выручка за день</span><strong id="oS1">12 247 ₽</strong></div>
+        <div><span id="s2Lbl">Выручка за месяц</span><strong id="oS2">202 128 ₽</strong></div>
+      </div>
+      <div class="drow"><span>На руки + расходы за год</span><span id="oNeed">2,3 млн ₽</span></div>
+      <div class="drow"><span>Оплачиваемых часов в год</span><span id="oHrs">1 584 ч</span></div>
+      <div class="drow"><span>Годовая выручка до налогов</span><span id="oGross">2,4 млн ₽</span></div>
+      <div class="drow"><span>Налоги и взносы в год</span><span id="oTax">145 532 ₽</span></div>
+      <div class="drow"><span id="r5Lbl">Плановая выручка в месяц</span><span id="oR5">202 128 ₽</span></div>
+      <button type="button" class="btn" id="btnCopy">Скопировать расчёт</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var mode='rate';
+  var $=function(id){return document.getElementById(id)};
+  var fmt=function(n){return Math.round(n).toLocaleString('ru-RU')+' ₽'};
+  var fmtM=function(n){return Math.abs(n)>=1e6?(n/1e6).toFixed(1).replace('.',',')+' млн ₽':fmt(n)};
+
+  function clean(el){
+    var v=el.value.replace(/[^0-9]/g,'');
+    if(v.length>1&&v[0]==='0')v=v.replace(/^0+/,'')||'0';
+    var m=el.getAttribute('data-max');
+    if(m&&v!==''&&parseInt(v,10)>parseInt(m,10))v=m;
+    el.value=v;
+  }
+
+  function calc(){
+    var exp=parseInt($('exp').value,10)||0;
+    var tax=$('tax').value;
+    var hd=parseInt($('hd').value,10)||1;
+    var dw=parseInt($('dw').value,10)||1;
+    var vac=parseInt($('vac').value,10)||0;
+    var down=parseInt($('down').value,10)||0;
+    var srch=parseInt($('srch').value,10)||0;
+    var cTax=parseInt($('cTax').value,10)||0;
+    var cFix=parseInt($('cFix').value,10)||0;
+
+    $('cBox').style.display=tax==='custom'?'block':'none';
+    var hints={
+      npd6:'Самозанятый (компании и ИП — 6%). Взносов нет, лимит выручки 2,4 млн ₽ в год.',
+      npd4:'Самозанятый (физлица — 4%). Взносов нет, лимит выручки 2,4 млн ₽ в год.',
+      gph:'Договор ГПХ: заказчик удерживает 13% НДФЛ из твоего вознаграждения.',
+      ip6:'ИП на УСН 6% + обязательные страховые взносы (~57 390 ₽) и 1% свыше 300 тыс. ₽.',
+      ip15:'ИП на УСН 15% (доходы минус расходы) + обязательные страховые взносы ИП.',
+      custom:'Ручной расчёт: налог '+cTax+'% от выручки и взносы '+fmt(cFix)+' в год.'
+    };
+    $('tHint').innerText=hints[tax];
+
+    var maxDown=Math.max(0,365-vac*7);
+    if(down>maxDown){down=maxDown;$('down').value=down;}
+    var maxSrch=hd*dw;
+    if(srch>maxSrch){srch=maxSrch;$('srch').value=srch;}
+
+    var wWeeks=Math.max(0,52-vac);
+    var workDays=Math.max(0,wWeeks*dw-down);
+    var hrs=Math.max(1,workDays*hd-wWeeks*srch);
+    $('tmHint').innerText='В году: '+workDays+' рабочих дн., '+(365-workDays)+' нерабочих дн. ('+Math.round(hrs)+' оплачиваемых ч).';
+
+    var yGross=0,yTax=0,yNet=0,yExp=exp*12,rate=0,fix=57390;
+    if(mode==='rate'){
+      var net=parseInt($('net').value,10)||0;
+      yNet=net*12;
+      var yNeed=yNet+yExp;
+      if(tax==='npd6'){yGross=yNeed/0.94;yTax=yGross-yNeed;}
+      else if(tax==='npd4'){yGross=yNeed/0.96;yTax=yGross-yNeed;}
+      else if(tax==='gph'){yGross=yNeed/0.87;yTax=yGross-yNeed;}
+      else if(tax==='ip6'){
+        yGross=(yNeed+fix)/0.94;
+        var p6=yGross*0.06,p1=yGross>3e5?(yGross-3e5)*0.01:0;
+        yTax=Math.max(p6,fix)+p1;yGross=yNeed+yTax;
+      }else if(tax==='ip15'){
+        yGross=(yNeed-0.15*(yExp+fix)+fix)/0.85;
+        if(yGross<yNeed+fix)yGross=yNeed+fix;
+        yTax=yGross-yNeed;
+      }else if(tax==='custom'){
+        yGross=(yNeed+cFix)/Math.max(0.01,1-cTax/100);
+        yTax=yGross-yNeed;
+      }
+      rate=yGross/hrs;
+      $('rLbl').innerText='Твой расчёт: минимальная ставка';
+      $('oMain').className='rmain';
+      $('oMain').innerText=fmt(rate)+'/час';
+      $('oDesc').innerText='Столько нужно брать, чтобы получать '+fmt(net)+' в месяц на руки после налогов и расходов.';
+      $('s1Lbl').innerText='Выручка за день';
+      $('oS1').innerText=fmt(rate*hd);
+      $('s2Lbl').innerText='Выручка за месяц';
+      $('oS2').innerText=fmt(yGross/12);
+      $('r5Lbl').innerText='Плановая выручка в месяц';
+      $('oR5').innerText=fmt(yGross/12);
+    }else{
+      rate=parseInt($('inRate').value,10)||0;
+      yGross=rate*hrs;
+      if(tax==='npd6')yTax=yGross*0.06;
+      else if(tax==='npd4')yTax=yGross*0.04;
+      else if(tax==='gph')yTax=yGross*0.13;
+      else if(tax==='ip6'){
+        var p6i=yGross*0.06,p1i=yGross>3e5?(yGross-3e5)*0.01:0;
+        yTax=yGross>0?Math.max(p6i,fix)+p1i:0;
+      }else if(tax==='ip15'){
+        yTax=yGross>0?Math.max(0,yGross-yExp-fix)*0.15+fix:0;
+      }else if(tax==='custom'){
+        yTax=yGross>0?yGross*(cTax/100)+cFix:0;
+      }
+      yNet=yGross-yTax-yExp;
+      var mNet=yNet/12;
+      $('rLbl').innerText='Твой чистый доход в месяц';
+      $('oMain').className=mNet<0?'rmain neg':'rmain';
+      $('oMain').innerText=fmt(mNet)+'/мес';
+      $('oDesc').innerText='Столько останется на руки в среднем за месяц при ставке '+fmt(rate)+'/час после всех налогов и расходов.';
+      $('s1Lbl').innerText='Выручка за день';
+      $('oS1').innerText=fmt(rate*hd);
+      $('s2Lbl').innerText='Грязными в месяц';
+      $('oS2').innerText=fmt(yGross/12);
+      $('r5Lbl').innerText='Чистыми в год на руки';
+      $('oR5').innerText=fmtM(yNet);
+    }
+
+    var w=$('oWarn');
+    if((tax==='npd6'||tax==='npd4')&&yGross>24e5){
+      w.style.display='block';
+      w.innerText='Выручка '+fmtM(yGross)+' в год выше лимита самозанятого 2,4 млн ₽: нужен ИП.';
+    }else{w.style.display='none';}
+
+    $('oNeed').innerText=fmtM(Math.max(0,yNet+yExp));
+    $('oHrs').innerText=Math.round(hrs).toLocaleString('ru-RU')+' ч';
+    $('oGross').innerText=fmtM(yGross);
+    $('oTax').innerText=fmt(yTax);
+  }
+
+  $('tRate').onclick=function(){
+    mode='rate';$('tRate').className='tab active';$('tInc').className='tab';
+    $('bGoal').style.display='block';$('bRate').style.display='none';
+    $('s1Title').innerText='1. Сколько хочешь получать';calc();
+  };
+  $('tInc').onclick=function(){
+    mode='income';$('tInc').className='tab active';$('tRate').className='tab';
+    $('bGoal').style.display='none';$('bRate').style.display='block';
+    $('s1Title').innerText='1. Твоя ставка и расходы';calc();
+  };
+
+  document.querySelectorAll('input').forEach(function(el){
+    el.addEventListener('input',function(){clean(el);calc();});
+  });
+  $('tax').addEventListener('change',calc);
+
+  $('btnCopy').onclick=function(){
+    var m=$('oMain').innerText;
+    var t=mode==='rate'?'Моя честная ставка: '+m+' (выручка в месяц: '+$('oS2').innerText+')':'Мой чистый доход: '+m+' при ставке '+$('inRate').value+' ₽/час';
+    if(navigator.clipboard)navigator.clipboard.writeText(t);
+    var b=$('btnCopy');b.innerText='Скопировано!';
+    setTimeout(function(){b.innerText='Скопировать расчёт';},1500);
+  };
+
+  calc();
+})();
+</script>
+</body>
+</html>
